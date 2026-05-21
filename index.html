@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打工人 AI 急救包</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --canvas: #FFFFFF;
+  --surface: #F6F6F3;
+  --surface-strong: #EFEFED;
+  --ink: #111111;
+  --ink-soft: #464646;
+  --muted: #7D7D78;
+  --faint: #A9A9A3;
+  --line: #E4E4E0;
+  --line-strong: #CFCFC9;
+  --shadow: 0 16px 36px rgba(17, 17, 17, .08);
+  --r-sm: 8px;
+  --r-md: 8px;
+  --r-lg: 8px;
+  --r-pill: 999px;
+  --font-sans: "DM Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif SC", Georgia, serif;
+
+  --mgmt: #6E41E2;
+  --defense: #E2416A;
+  --report: #2D7DD2;
+  --collab: #1B9E6E;
+  --learn: #D97706;
+  --data: #E85D3C;
+  --career: #8A3EC8;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background: var(--surface);
+  color: var(--ink);
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.site-header {
+  background: var(--canvas);
+  border-bottom: 1px solid var(--line);
+}
+.hero {
+  width: min(1440px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 42px 0 30px;
+  text-align: center;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 5px 12px;
+  border: 1px solid rgba(110, 65, 226, .18);
+  border-radius: var(--r-pill);
+  background: rgba(110, 65, 226, .08);
+  color: var(--mgmt);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.site-title {
+  font-family: var(--font-serif);
+  font-size: 48px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-bottom: 14px;
+}
+.site-subtitle {
+  margin: 0 auto;
+  max-width: 620px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.hero-panel {
+  width: min(520px, 100%);
+  margin: 22px auto 0;
+  display: grid;
+}
+.search-wrap {
+  position: relative;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--faint);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px 0 42px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+  color: var(--ink);
+  outline: none;
+  font-size: 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search-input:focus {
+  border-color: var(--mgmt);
+  box-shadow: 0 0 0 4px rgba(110, 65, 226, .1);
+}
+.search-input::placeholder { color: var(--faint); }
+
+.tab-nav-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, .92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.tab-nav {
+  width: min(1440px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 14px 0;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.tab-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+.tab-btn.active {
+  color: #fff;
+  background: var(--active-color, var(--ink));
+  border-color: var(--active-color, var(--ink));
+}
+.tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .65;
+}
+.tab-btn.active .tab-dot { opacity: 1; background: currentColor; }
+
+.main {
+  width: min(1440px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 34px 0 72px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.section-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.section-hint {
+  color: var(--faint);
+  font-size: 12px;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+.card {
+  min-width: 0;
+  min-height: 226px;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--canvas);
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.card::before {
+  content: "";
+  display: block;
+  height: 5px;
+  background: var(--accent, var(--ink));
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent, var(--line-strong));
+  box-shadow: var(--shadow);
+}
+.card-body {
+  padding: 18px 18px 16px;
+  display: flex;
+  min-height: 221px;
+  flex-direction: column;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 23px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--accent, var(--ink));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.card-num {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.card-title {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin-bottom: 9px;
+}
+.card-scene {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  min-height: 22px;
+}
+.badge-row:empty { display: none; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+.card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.view-link {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.copy-sm {
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.copy-sm:hover { color: var(--ink); border-color: var(--line-strong); }
+.copy-sm.copied { background: var(--collab); color: #fff; border-color: var(--collab); }
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 72px 24px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-lg);
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255,255,255,.55);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  background: rgba(17, 17, 17, .32);
+}
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 90;
+  width: min(760px, 100%);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  border-left: 1px solid var(--line);
+  box-shadow: -18px 0 42px rgba(17,17,17,.14);
+  transform: translateX(100%);
+  transition: transform .22s ease;
+}
+body.drawer-open { overflow: hidden; }
+body.drawer-open .drawer-backdrop { display: block; }
+body.drawer-open .drawer { transform: translateX(0); }
+.drawer-head {
+  flex: 0 0 auto;
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.drawer-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.drawer-title {
+  font-family: var(--font-serif);
+  font-size: 25px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+}
+.drawer-close {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+}
+.drawer-close:hover { color: var(--ink); border-color: var(--line-strong); }
+.drawer-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 24px 28px 32px;
+}
+.detail-section { margin-bottom: 24px; }
+.detail-label {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin-bottom: 8px;
+}
+.detail-text {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.notice-box,
+.tips-box {
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.prompt-box {
+  padding: 18px 20px;
+  border: 1.5px solid var(--line);
+  border-left: 5px solid var(--drawer-accent, var(--ink));
+  border-radius: var(--r-md);
+  background: #FCFCFA;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.drawer-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 12px;
+  padding: 16px 28px;
+  border-top: 1px solid var(--line);
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(10px);
+}
+.copy-main {
+  flex: 1;
+  height: 42px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--drawer-accent, var(--ink));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.copy-main.copied { background: var(--collab); }
+
+.site-footer {
+  background: var(--ink);
+  color: rgba(255,255,255,.62);
+  text-align: center;
+  padding: 24px;
+  font-size: 12px;
+}
+.site-footer strong { color: #fff; font-weight: 700; }
+
+@media (max-width: 860px) {
+  .hero {
+    width: min(100% - 32px, 1180px);
+    padding: 30px 0 24px;
+  }
+  .site-title { font-size: 32px; }
+  .tab-nav, .main { width: min(100% - 32px, 1180px); }
+  .main { padding-top: 24px; }
+  .section-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .cards-grid { grid-template-columns: 1fr; gap: 14px; }
+  .drawer { width: 100%; }
+  .drawer-head, .drawer-body, .drawer-actions { padding-left: 20px; padding-right: 20px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">职场 Prompt 卡片库</div>
+      <h1 class="site-title">打工人 AI 急救包</h1>
+      <p class="site-subtitle">把难开口、难下笔、难判断的职场问题，先交给一条 Prompt。</p>
+    </div>
+    <div class="hero-panel">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" type="text" id="searchInput" placeholder="搜索场景，比如「汇报」「被催」「竞品分析」…" autocomplete="off">
+      </div>
+    </div>
+  </section>
+</header>
+
+<nav class="tab-nav-wrapper">
+  <div class="tab-nav" id="tabNav"></div>
+</nav>
+
+<main class="main">
+  <div class="section-head">
+    <p class="section-label" id="sectionLabel">全部场景 · 35 个 Prompt</p>
+    <p class="section-hint">点击卡片查看完整 Prompt，或直接复制正文。</p>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-topline">
+      <div class="drawer-meta">
+        <span class="card-tag" id="drawerCategory"></span>
+        <span class="card-num" id="drawerId"></span>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <h2 class="drawer-title" id="drawerTitle"></h2>
+  </div>
+  <div class="drawer-body">
+    <section class="detail-section">
+      <div class="detail-label">使用场景</div>
+      <p class="detail-text" id="drawerScene"></p>
+    </section>
+    <section class="detail-section">
+      <div class="detail-label">注意事项</div>
+      <div class="notice-box" id="drawerNotice"></div>
+    </section>
+    <section class="detail-section">
+      <div class="detail-label">Prompt 正文</div>
+      <div class="prompt-box" id="drawerPrompt"></div>
+    </section>
+    <section class="detail-section">
+      <div class="detail-label">Tips</div>
+      <div class="tips-box" id="drawerTips"></div>
+    </section>
+  </div>
+  <div class="drawer-actions">
+    <button class="copy-main" id="drawerCopy" type="button">复制 Prompt</button>
+  </div>
+</aside>
+
+<footer class="site-footer">
+  <strong>打工人 AI 急救包</strong> · 复制即可用 · 让难开口、难下笔、难判断的事先有个抓手
+</footer>
+
+<script src="./prompt-data.js"></script>
+<script>
+const CATEGORY_ORDER = ["向上管理", "边界防御", "汇报写作", "沟通协作", "快速学习", "数据分析", "职场进阶"];
+const CATEGORY_STYLE = {
+  "向上管理": { color: "var(--mgmt)" },
+  "边界防御": { color: "var(--defense)" },
+  "汇报写作": { color: "var(--report)" },
+  "沟通协作": { color: "var(--collab)" },
+  "快速学习": { color: "var(--learn)" },
+  "数据分析": { color: "var(--data)" },
+  "职场进阶": { color: "var(--career)" },
+};
+const BADGE_DEF = {
+  "need-table": "需粘贴表格",
+  "need-internet": "联网搜索",
+  "need-pdf": "需上传 PDF",
+  "need-image": "需上传图片",
+  "ai-limit": "部分 AI 不支持",
+};
+
+const cardsGrid = document.getElementById("cardsGrid");
+const tabNav = document.getElementById("tabNav");
+const searchInput = document.getElementById("searchInput");
+const sectionLabel = document.getElementById("sectionLabel");
+const drawer = document.getElementById("drawer");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+const drawerClose = document.getElementById("drawerClose");
+const drawerCopy = document.getElementById("drawerCopy");
+
+let activeCategory = "全部";
+let currentItem = null;
+
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function getStyle(category) {
+  return CATEGORY_STYLE[category] || { color: "var(--ink)" };
+}
+
+function badgeHTML(badges) {
+  return (badges || [])
+    .map(key => `<span class="badge">${escapeHTML(BADGE_DEF[key] || key)}</span>`)
+    .join("");
+}
+
+function getFilteredData() {
+  const keyword = searchInput.value.trim().toLowerCase();
+  return DATA.filter(item => {
+    const matchCategory = activeCategory === "全部" || item.category === activeCategory;
+    if (!matchCategory) return false;
+    if (!keyword) return true;
+    return [item.title, item.scene, item.notice, item.prompt, item.tips, item.category]
+      .some(text => String(text || "").toLowerCase().includes(keyword));
+  });
+}
+
+function renderTabs() {
+  const allCount = DATA.length;
+  const buttons = [
+    { name: "全部", count: allCount, color: "var(--ink)" },
+    ...CATEGORY_ORDER.map(name => ({
+      name,
+      count: DATA.filter(item => item.category === name).length,
+      color: getStyle(name).color,
+    }))
+  ];
+  tabNav.innerHTML = buttons.map(btn => `
+    <button class="tab-btn${btn.name === activeCategory ? " active" : ""}" data-category="${escapeHTML(btn.name)}" style="--active-color:${btn.color}">
+      <span class="tab-dot"></span>${escapeHTML(btn.name)} ${btn.count}
+    </button>
+  `).join("");
+}
+
+function renderCards() {
+  const filtered = getFilteredData();
+  const label = activeCategory === "全部" ? "全部场景" : `「${activeCategory}」`;
+  const keyword = searchInput.value.trim();
+  sectionLabel.textContent = `${label}${keyword ? ` · 搜索「${keyword}」` : ""} · ${filtered.length} 个 Prompt`;
+
+  if (filtered.length === 0) {
+    cardsGrid.innerHTML = `<div class="empty">没找到匹配的 Prompt，换个关键词试试。</div>`;
+    return;
+  }
+
+  cardsGrid.innerHTML = filtered.map(item => {
+    const style = getStyle(item.category);
+    return `
+      <article class="card" style="--accent:${style.color}" data-id="${escapeHTML(item.id)}">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="card-tag">${escapeHTML(item.category)}</span>
+            <span class="card-num">#${escapeHTML(item.id)}</span>
+          </div>
+          <h3 class="card-title">${escapeHTML(item.title)}</h3>
+          <p class="card-scene">${escapeHTML(item.scene)}</p>
+          <div class="badge-row">${badgeHTML(item.badges)}</div>
+          <div class="card-actions">
+            <button class="view-link" type="button" data-action="view">查看完整 Prompt</button>
+            <button class="copy-sm" type="button" data-action="copy">复制</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function render() {
+  renderTabs();
+  renderCards();
+}
+
+function openDrawer(item) {
+  const style = getStyle(item.category);
+  currentItem = item;
+  drawer.style.setProperty("--drawer-accent", style.color);
+  document.getElementById("drawerCategory").textContent = item.category;
+  document.getElementById("drawerCategory").style.background = style.color;
+  document.getElementById("drawerId").textContent = `#${item.id}`;
+  document.getElementById("drawerTitle").textContent = item.title;
+  document.getElementById("drawerScene").textContent = item.scene;
+  document.getElementById("drawerNotice").textContent = item.notice;
+  document.getElementById("drawerPrompt").textContent = item.prompt;
+  document.getElementById("drawerTips").textContent = item.tips;
+  drawerCopy.textContent = "复制 Prompt";
+  drawerCopy.classList.remove("copied");
+  document.body.classList.add("drawer-open");
+  drawer.setAttribute("aria-hidden", "false");
+}
+
+function closeDrawer() {
+  document.body.classList.remove("drawer-open");
+  drawer.setAttribute("aria-hidden", "true");
+  currentItem = null;
+}
+
+function copyText(text, button) {
+  const original = button.textContent;
+  const done = () => {
+    button.textContent = "已复制";
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.textContent = original;
+      button.classList.remove("copied");
+    }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done);
+    return;
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+  done();
+}
+
+tabNav.addEventListener("click", event => {
+  const button = event.target.closest(".tab-btn");
+  if (!button) return;
+  activeCategory = button.dataset.category;
+  render();
+});
+
+cardsGrid.addEventListener("click", event => {
+  const card = event.target.closest(".card");
+  if (!card) return;
+  const item = DATA.find(entry => entry.id === card.dataset.id);
+  if (!item) return;
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (action === "copy") {
+    copyText(item.prompt, event.target.closest("button"));
+    return;
+  }
+  openDrawer(item);
+});
+
+searchInput.addEventListener("input", renderCards);
+drawerClose.addEventListener("click", closeDrawer);
+drawerBackdrop.addEventListener("click", closeDrawer);
+drawerCopy.addEventListener("click", () => {
+  if (currentItem) copyText(currentItem.prompt, drawerCopy);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeDrawer();
+});
+
+render();
+</script>
+</body>
+</html>
